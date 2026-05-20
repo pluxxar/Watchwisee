@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WatchWise — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#0d0d0f; --s1:#131316; --s2:#1a1a1f;
+      --lime:#c8f549; --lime-d:#a8d630;
+      --text:#f0ede6; --muted:#8a8a9a;
+      --border:rgba(255,255,255,0.06); --bh:rgba(200,245,73,0.28);
+      --r:10px;
+      --mono:'IBM Plex Mono',monospace; --disp:'Syne',sans-serif; --body:'Outfit',sans-serif;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    body{
+      background:var(--bg); color:var(--text); font-family:var(--body);
+      min-height:100vh; display:flex; overflow:hidden;
+    }
+
+    /* grain */
+    body::before{content:'';pointer-events:none;position:fixed;inset:0;z-index:999;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:0.022;}
+
+    /* LEFT PANEL */
+    .left {
+      flex: 1.1;
+      background: var(--s1);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+      padding: 48px;
+      position: relative; overflow: hidden;
+    }
+
+    /* decorative bg circles */
+    .left::before {
+      content:''; position:absolute;
+      width:500px; height:500px; border-radius:50%;
+      background: radial-gradient(circle, rgba(200,245,73,0.07) 0%, transparent 70%);
+      bottom:-100px; left:-100px; pointer-events:none;
+    }
+    .left::after {
+      content:''; position:absolute;
+      width:300px; height:300px; border-radius:50%;
+      background: radial-gradient(circle, rgba(200,245,73,0.04) 0%, transparent 70%);
+      top:40px; right:-60px; pointer-events:none;
+    }
+
+    .left-logo {
+      font-family: var(--disp); font-weight:800; font-size:24px;
+      color: var(--text); position:relative; z-index:1;
+    }
+    .left-logo em { font-style:normal; color:var(--lime); }
+
+    .left-content { position:relative; z-index:1; }
+
+    .left-tag {
+      font-family:var(--mono); font-size:10px; letter-spacing:3px;
+      color:rgba(200,245,73,0.55); text-transform:uppercase;
+      display:flex; align-items:center; gap:10px; margin-bottom:24px;
+    }
+    .left-tag::before { content:''; display:block; width:24px; height:1px; background:rgba(200,245,73,0.4); }
+
+    .left-title {
+      font-family:var(--disp); font-size:clamp(40px,5vw,64px);
+      font-weight:800; line-height:0.95; letter-spacing:-2px; margin-bottom:20px;
+    }
+    .left-title .lime { color:var(--lime); }
+
+    .left-sub {
+      font-size:15px; color:var(--muted); font-weight:300;
+      line-height:1.65; max-width:340px; margin-bottom:40px;
+    }
+
+    /* feature list */
+    .features { display:flex; flex-direction:column; gap:14px; }
+    .feature {
+      display:flex; align-items:center; gap:14px;
+      font-size:14px; color:#b0aaa3;
+    }
+    .feature-dot {
+      width:32px; height:32px; border-radius:8px; flex-shrink:0;
+      background:rgba(200,245,73,0.08); border:1px solid rgba(200,245,73,0.15);
+      display:flex; align-items:center; justify-content:center; font-size:15px;
+    }
+
+    .left-footer {
+      font-family:var(--mono); font-size:10px; color:var(--muted);
+      letter-spacing:0.5px; position:relative; z-index:1;
+    }
+
+    /* RIGHT PANEL */
+    .right {
+      flex:1; display:flex; align-items:center; justify-content:center;
+      padding:48px 40px;
+    }
+
+    .auth-box { width:100%; max-width:380px; }
+
+    .auth-tabs {
+      display:flex; gap:0; margin-bottom:36px;
+      border-bottom:1px solid var(--border);
+    }
+    .auth-tab {
+      font-family:var(--mono); font-size:12px; letter-spacing:0.5px;
+      text-transform:uppercase; padding:12px 24px;
+      background:none; border:none; color:var(--muted);
+      cursor:pointer; transition:color 0.2s; position:relative;
+    }
+    .auth-tab::after {
+      content:''; position:absolute; bottom:-1px; left:0; right:0;
+      height:2px; background:var(--lime); transform:scaleX(0);
+      transition:transform 0.2s;
+    }
+    .auth-tab.active { color:var(--text); }
+    .auth-tab.active::after { transform:scaleX(1); }
+
+    /* FORMS */
+    .auth-form { display:none; flex-direction:column; gap:16px; }
+    .auth-form.active { display:flex; }
+
+    .form-title {
+      font-family:var(--disp); font-size:26px; font-weight:800;
+      letter-spacing:-0.5px; margin-bottom:4px;
+    }
+    .form-sub { font-size:13px; color:var(--muted); margin-bottom:8px; }
+
+    .field { display:flex; flex-direction:column; gap:7px; }
+    .field label {
+      font-family:var(--mono); font-size:10px; letter-spacing:1.5px;
+      text-transform:uppercase; color:var(--muted);
+    }
+    .field input {
+      width:100%; padding:12px 16px;
+      background:var(--s1); border:1px solid var(--border);
+      border-radius:var(--r); color:var(--text);
+      font-family:var(--body); font-size:14px; outline:none;
+      transition:border-color 0.2s;
+    }
+    .field input:focus { border-color:rgba(200,245,73,0.3); }
+    .field input::placeholder { color:var(--muted); }
+
+    .field input.error { border-color:rgba(232,93,74,0.5); }
+    .err-msg {
+      font-family:var(--mono); font-size:10px; color:#e85d4a;
+      letter-spacing:0.3px; display:none;
+    }
+    .err-msg.show { display:block; }
+
+    .submit-btn {
+      width:100%; padding:13px;
+      background:var(--lime); color:#0d0d0f;
+      border:none; border-radius:var(--r);
+      font-family:var(--disp); font-size:15px; font-weight:700;
+      cursor:pointer; letter-spacing:0.3px;
+      transition:background 0.2s, transform 0.1s;
+      margin-top:4px;
+    }
+    .submit-btn:hover { background:var(--lime-d); }
+    .submit-btn:active { transform:scale(0.98); }
+    .submit-btn:disabled { opacity:0.5; cursor:not-allowed; }
+
+    .or-row {
+      display:flex; align-items:center; gap:12px;
+      font-family:var(--mono); font-size:10px; color:var(--muted);
+      letter-spacing:1px; text-transform:uppercase;
+    }
+    .or-row::before, .or-row::after {
+      content:''; flex:1; height:1px; background:var(--border);
+    }
+
+    /* Google btn */
+    .google-btn {
+      width:100%; padding:12px;
+      background:var(--s1); color:var(--text);
+      border:1px solid var(--border); border-radius:var(--r);
+      font-family:var(--body); font-size:14px; font-weight:500;
+      cursor:pointer; display:flex; align-items:center;
+      justify-content:center; gap:10px;
+      transition:border-color 0.2s, background 0.2s;
+    }
+    .google-btn:hover { border-color:var(--bh); background:var(--s2); }
+    .google-btn svg { flex-shrink:0; }
+
+    /* success state */
+    .success-state {
+      display:none; text-align:center; padding:20px 0;
+      flex-direction:column; align-items:center; gap:16px;
+    }
+    .success-state.show { display:flex; }
+    .success-ico { font-size:48px; }
+    .success-title { font-family:var(--disp); font-size:24px; font-weight:700; }
+    .success-sub { font-size:14px; color:var(--muted); }
+    .success-btn {
+      padding:12px 32px; background:var(--lime); color:#0d0d0f;
+      border:none; border-radius:999px; font-family:var(--disp);
+      font-weight:700; font-size:14px; cursor:pointer; margin-top:8px;
+      transition:background 0.2s;
+    }
+    .success-btn:hover { background:var(--lime-d); }
+
+    /* loading spinner inside button */
+    .spinner-inline {
+      display:inline-block; width:14px; height:14px;
+      border:2px solid rgba(13,13,15,0.3); border-top-color:#0d0d0f;
+      border-radius:50%; animation:spin 0.7s linear infinite;
+      vertical-align:middle; margin-right:8px;
+    }
+    @keyframes spin { to{transform:rotate(360deg)} }
+
+    /* Firebase warning */
+    .firebase-note {
+      background:rgba(200,245,73,0.04); border:1px solid rgba(200,245,73,0.1);
+      border-radius:var(--r); padding:14px 16px; margin-bottom:8px;
+      font-size:12px; color:var(--muted); line-height:1.6;
+    }
+    .firebase-note strong { color:var(--lime); font-family:var(--mono); font-size:11px; }
+    .firebase-note a { color:var(--lime); }
+
+    @media (max-width:768px) {
+      body { flex-direction:column; }
+      .left { flex:none; padding:32px 24px; min-height:auto; }
+      .left-title { font-size:40px; }
+      .features { display:none; }
+      .right { padding:32px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LEFT -->
+<div class="left">
+  <div class="left-logo">Watch<em>Wise</em></div>
+
+  <div class="left-content">
+    <div class="left-tag">Cinema. Gamified.</div>
+    <h1 class="left-title">Your movie<br/><span class="lime">journey</span><br/>starts here.</h1>
+    <p class="left-sub">Track every film, earn points, unlock badges, and discover your next obsession.</p>
+    <div class="features">
+      <div class="feature"><div class="feature-dot">🎬</div> Real movies from TMDB database</div>
+      <div class="feature"><div class="feature-dot">⭐</div> Earn points for every movie watched</div>
+      <div class="feature"><div class="feature-dot">🏆</div> Unlock badges & climb ranks</div>
+      <div class="feature"><div class="feature-dot">📋</div> Build your personal watchlist</div>
+    </div>
+  </div>
+
+  <div class="left-footer">© 2025 WatchWise · Built with TMDB API</div>
+</div>
+
+<!-- RIGHT -->
+<div class="right">
+  <div class="auth-box">
+
+    <!-- Firebase note -->
+    <div class="firebase-note" id="firebase-note">
+      <strong>[ DEMO MODE ]</strong><br/>
+      Firebase not connected yet — login works locally for now. To enable real auth, add your Firebase config in <code>config.js</code>.
+      <a href="https://console.firebase.google.com" target="_blank">Setup Firebase →</a>
+    </div>
+
+    <!-- TABS -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- SUCCESS STATE -->
+    <div class="success-state" id="success-state">
+      <div class="success-ico">🎬</div>
+      <div class="success-title">Welcome!</div>
+      <div class="success-sub" id="success-sub">Redirecting you to WatchWise...</div>
+      <button class="success-btn" onclick="location.href='home.html'">Go to Home →</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <form class="auth-form active" id="login-form" onsubmit="handleLogin(event)">
+      <div>
+        <div class="form-title">Welcome back</div>
+        <div class="form-sub">Sign in to continue your journey</div>
+      </div>
+
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@example.com" required/>
+        <span class="err-msg" id="login-email-err">Enter a valid email</span>
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="Your password" required/>
+        <span class="err-msg" id="login-pass-err">Password required</span>
+      </div>
+
+      <span class="err-msg" id="login-err" style="font-size:12px;margin-top:-4px"></span>
+
+      <button type="submit" class="submit-btn" id="login-btn">Sign In</button>
+
+      <div class="or-row">or</div>
+
+      <button type="button" class="google-btn" onclick="handleGoogle()">
+        <svg width="18" height="18" viewBox="0 0 48 48">
+          <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+          <path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+          <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+          <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+        </svg>
+        Continue with Google
+      </button>
+    </form>
+
+    <!-- REGISTER FORM -->
+    <form class="auth-form" id="register-form" onsubmit="handleRegister(event)">
+      <div>
+        <div class="form-title">Create account</div>
+        <div class="form-sub">Join WatchWise today — it's free</div>
+      </div>
+
+      <div class="field">
+        <label>Your Name</label>
+        <input type="text" id="reg-name" placeholder="Your name" required/>
+        <span class="err-msg" id="reg-name-err">Name is required</span>
+      </div>
+
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="you@example.com" required/>
+        <span class="err-msg" id="reg-email-err">Enter a valid email</span>
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="reg-pass" placeholder="Min 6 characters" required/>
+        <span class="err-msg" id="reg-pass-err">Min 6 characters</span>
+      </div>
+
+      <div class="field">
+        <label>Confirm Password</label>
+        <input type="password" id="reg-pass2" placeholder="Repeat password" required/>
+        <span class="err-msg" id="reg-pass2-err">Passwords don't match</span>
+      </div>
+
+      <span class="err-msg" id="reg-err" style="font-size:12px;margin-top:-4px"></span>
+
+      <button type="submit" class="submit-btn" id="reg-btn">Create Account</button>
+
+      <div class="or-row">or</div>
+
+      <button type="button" class="google-btn" onclick="handleGoogle()">
+        <svg width="18" height="18" viewBox="0 0 48 48">
+          <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+          <path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+          <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+          <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+        </svg>
+        Continue with Google
+      </button>
+    </form>
+
+  </div>
+</div>
+
+<!-- Auth Script -->
+<script>
+  // ── FLAGS ─────────────────────────────────────────────────
+  // _justLoggedOut: logout ke baad index pe aaye hain — redirect mat karo
+  // Flag ek baar read karke variable mein rakhte hain, tab delete karte hain
+  const _justLoggedOut = sessionStorage.getItem('ww_logout') === '1';
+  sessionStorage.removeItem('ww_logout'); // clean up — lekin _justLoggedOut variable mein value hai
+
+  // _authInProgress: login/register chal raha hai — Firebase listener ko rokne ke liye
+  let _authInProgress = false;
+
+  // ── ALREADY LOGGED IN? → redirect ────────────────────────
+  // Sirf tab redirect karo jab logout nahi kiya tha
+  if (!_justLoggedOut && localStorage.getItem('cp_user')) {
+    window.location.replace('home.html');
+  }
+
+  // ── TAB SWITCHING ─────────────────────────────────────────
+  function switchTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach((t,i) => {
+      t.classList.toggle('active', (i===0 && tab==='login') || (i===1 && tab==='register'));
+    });
+    document.getElementById('login-form').classList.toggle('active', tab === 'login');
+    document.getElementById('register-form').classList.toggle('active', tab === 'register');
+    clearErrors();
+  }
+
+  // ── SUCCESS STATE (login/register dono ke liye) ───────────
+  function onSuccess(name) {
+    _authInProgress = false;
+    localStorage.setItem('cp_user', name);
+    if (!localStorage.getItem('cp_pts'))       localStorage.setItem('cp_pts', '0');
+    if (!localStorage.getItem('cp_watched'))   localStorage.setItem('cp_watched', '[]');
+    if (!localStorage.getItem('cp_watchlist')) localStorage.setItem('cp_watchlist', '[]');
+    if (!localStorage.getItem('cp_streak'))    localStorage.setItem('cp_streak', '0');
+    if (!localStorage.getItem('cp_activity'))  localStorage.setItem('cp_activity', '[]');
+
+    // Forms chhupao, success screen dikhao
+    document.getElementById('login-form').style.display    = 'none';
+    document.getElementById('register-form').style.display = 'none';
+    document.querySelector('.auth-tabs').style.display     = 'none';
+    document.getElementById('firebase-note').style.display = 'none';
+    document.getElementById('success-sub').textContent     = `Hey ${name}! Taking you to WatchWise...`;
+    document.getElementById('success-state').classList.add('show');
+
+    // 2 second baad redirect
+    setTimeout(() => window.location.replace('home.html'), 2000);
+  }
+
+  // ── HELPERS ───────────────────────────────────────────────
+  function setLoading(btnId, on) {
+    const btn = document.getElementById(btnId);
+    btn.disabled = on;
+    btn.innerHTML = on
+      ? `<span class="spinner-inline"></span> Please wait...`
+      : (btnId === 'login-btn' ? 'Sign In' : 'Create Account');
+  }
+
+  function showErr(id, msg) {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = msg; el.classList.add('show'); }
+  }
+
+  function clearErrors() {
+    document.querySelectorAll('.err-msg').forEach(e => e.classList.remove('show'));
+    document.querySelectorAll('input').forEach(i => i.classList.remove('error'));
+  }
+
+  function friendlyError(code) {
+    const map = {
+      'auth/user-not-found'        : 'email not found.',
+      'auth/wrong-password'        : 'Password is wrong try again.',
+      'auth/invalid-credential'    : 'Email or password maybe wrong.',
+      'auth/email-already-in-use'  : 'email already registered.',
+      'auth/weak-password'         : 'Password should be atleast 6 characters .',
+      'auth/invalid-email'         : 'Email is wrong.',
+      'auth/too-many-requests'     : 'Too many Attempts made try again later.',
+      'auth/network-request-failed': 'Network problem check with your connection.',
+    };
+    return map[code] || 'Error happened try again.';
+  }
+
+  // ── LOGIN ─────────────────────────────────────────────────
+  function handleLogin(e) {
+    e.preventDefault(); clearErrors();
+    const email = document.getElementById('login-email').value.trim();
+    const pass  = document.getElementById('login-pass').value;
+    if (!email) { showErr('login-email-err', 'Valid email daalo'); return; }
+    if (!pass)  { showErr('login-pass-err', 'Password zaroori hai'); return; }
+
+    _authInProgress = true;
+    setLoading('login-btn', true);
+
+    if (window.FB) {
+      FB.signInWithEmailAndPassword(email, pass)
+        .then(cred => FB.syncToLocal(cred.user.uid)
+          .then(() => onSuccess(cred.user.displayName || email.split('@')[0])))
+        .catch(err => {
+          _authInProgress = false;
+          showErr('login-err', friendlyError(err.code));
+          setLoading('login-btn', false);
+        });
+    } else {
+      // Demo mode — email se naam nikalo
+      setTimeout(() => onSuccess(email.split('@')[0]), 800);
+    }
+  }
+
+  // ── REGISTER ──────────────────────────────────────────────
+  function handleRegister(e) {
+    e.preventDefault(); clearErrors();
+    const name  = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const pass  = document.getElementById('reg-pass').value;
+    const pass2 = document.getElementById('reg-pass2').value;
+
+    if (!name)           { showErr('reg-name-err', 'Naam zaroori hai'); return; }
+    if (!email)          { showErr('reg-email-err', 'Email daalo'); return; }
+    if (pass.length < 6) { showErr('reg-pass-err', 'Kam se kam 6 characters'); return; }
+    if (pass !== pass2)  { showErr('reg-pass2-err', 'Passwords match nahi kar rahe'); return; }
+
+    _authInProgress = true;
+    setLoading('reg-btn', true);
+
+    if (window.FB) {
+      FB.createUser(email, pass)
+        .then(cred => FB.updateProfile(cred.user, { displayName: name })
+          .then(() => FB.createUserDoc(cred.user, name))
+          .then(() => FB.syncToLocal(cred.user.uid))
+          .then(() => onSuccess(name)))
+        .catch(err => {
+          _authInProgress = false;
+          showErr('reg-err', friendlyError(err.code));
+          setLoading('reg-btn', false);
+        });
+    } else {
+      // Demo mode
+      setTimeout(() => onSuccess(name), 800);
+    }
+  }
+
+  // ── GOOGLE ────────────────────────────────────────────────
+  function handleGoogle() {
+    if (window.FB) {
+      _authInProgress = true;
+      FB.googleSignIn()
+        .then(cred => FB.getUserData(cred.user.uid)
+          .then(d => { if (!d) return FB.createUserDoc(cred.user, cred.user.displayName); })
+          .then(() => FB.syncToLocal(cred.user.uid))
+          .then(() => onSuccess(cred.user.displayName || 'Movie Fan')))
+        .catch(err => { _authInProgress = false; console.error(err); });
+    } else {
+      const name = prompt('Apna naam daalo:') || 'Movie Fan';
+      _authInProgress = true;
+      setTimeout(() => onSuccess(name), 400);
+    }
+  }
+
+  // ── FIREBASE LOAD (optional — demo mode mein bhi kaam karta hai) ──
+  import('../firebase.js')
+    .then(() => {
+      document.getElementById('firebase-note').style.display = 'none';
+      // Sirf tab redirect karo jab khud se auth ho (not during login/register)
+      import('https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js')
+        .then(m => m.onAuthStateChanged(window.FB.auth, user => {
+          // _justLoggedOut variable use karo (page load pe capture hua tha)
+          // sessionStorage se dobara read nahi karte — already captured + deleted tha
+          if (user && !_authInProgress && !_justLoggedOut && !localStorage.getItem('cp_user')) {
+            FB.syncToLocal(user.uid).then(() => {
+              localStorage.setItem('cp_user', user.displayName || user.email.split('@')[0]);
+              window.location.replace('home.html');
+            });
+          }
+        }))
+        .catch(() => {});
+    })
+    .catch(() => {
+      console.log('Demo mode — Firebase nahi mila, localStorage use ho raha hai');
+    });
+</script>
+</body>
+</html>

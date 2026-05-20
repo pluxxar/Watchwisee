@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Watchlist — WatchWise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <script src="../config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:     #0d0d0f; --s1:#131316; --s2:#1a1a1f;
+      --lime:   #c8f549; --lime-d:#a8d630;
+      --text:   #f0ede6; --muted:#8a8a9a;
+      --border: rgba(255,255,255,0.06); --bh:rgba(200,245,73,0.28);
+      --r:10px;
+      --mono:'IBM Plex Mono',monospace; --disp:'Syne',sans-serif; --body:'Outfit',sans-serif;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;overflow-x:hidden;}
+    body::before{content:'';pointer-events:none;position:fixed;inset:0;z-index:999;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:0.022;}
+
+    /* NAV */
+    nav{position:sticky;top:0;z-index:100;height:60px;border-bottom:1px solid var(--border);background:rgba(13,13,15,0.9);backdrop-filter:blur(24px);display:flex;align-items:center;justify-content:space-between;padding:0 40px;}
+    .logo{font-family:var(--disp);font-weight:800;font-size:20px;color:var(--text);text-decoration:none;}
+    .logo em{font-style:normal;color:var(--lime);}
+    .nav-links{display:flex;list-style:none;gap:36px;}
+    .nav-links a{font-family:var(--mono);font-size:11px;letter-spacing:0.5px;color:#6e6e80;text-decoration:none;text-transform:uppercase;transition:color 0.2s;position:relative;}
+    .nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--lime);transition:width 0.2s;}
+    .nav-links a:hover,.nav-links a.active{color:var(--text);}
+    .nav-links a.active::after,.nav-links a:hover::after{width:100%;}
+    .nav-right{display:flex;align-items:center;gap:14px;}
+    .pts-pill{font-family:var(--mono);font-size:11px;color:var(--lime);border:1px solid rgba(200,245,73,0.2);border-radius:999px;padding:5px 13px;cursor:pointer;transition:all 0.2s;letter-spacing:0.5px;}
+    .pts-pill:hover{background:rgba(200,245,73,0.07);}
+    .avatar{width:32px;height:32px;border-radius:50%;background:var(--s2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;color:var(--muted);cursor:pointer;transition:border-color 0.2s;}
+    .avatar:hover{border-color:var(--lime);}
+
+    /* PAGE HEADER */
+    .page-head{padding:48px 40px 36px;border-bottom:1px solid var(--border);}
+    .page-label{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:rgba(200,245,73,0.55);text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+    .page-label::before{content:'';display:block;width:24px;height:1px;background:rgba(200,245,73,0.4);}
+    .head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+    .page-title{font-family:var(--disp);font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-1px;line-height:1;}
+    .page-title span{color:var(--lime);}
+
+    /* TABS */
+    .tabs{display:flex;gap:0;margin-top:28px;}
+    .tab{
+      font-family:var(--mono);font-size:11px;letter-spacing:0.5px;text-transform:uppercase;
+      padding:10px 24px;border:1px solid var(--border);background:transparent;
+      color:var(--muted);cursor:pointer;transition:all 0.18s;
+    }
+    .tab:first-child{border-radius:8px 0 0 8px;}
+    .tab:last-child{border-radius:0 8px 8px 0;border-left:none;}
+    .tab.active{background:var(--lime);border-color:var(--lime);color:#0d0d0f;font-weight:500;}
+    .tab:not(.active):hover{border-color:var(--bh);color:var(--text);}
+
+    /* STATS BAR */
+    .stats-bar{
+      display:flex;gap:0;background:var(--s1);border:1px solid var(--border);
+      border-radius:var(--r);overflow:hidden;margin:32px 40px 0;
+    }
+    .sbar-item{flex:1;padding:18px 20px;border-right:1px solid var(--border);}
+    .sbar-item:last-child{border-right:none;}
+    .sbar-lbl{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+    .sbar-val{font-family:var(--mono);font-size:20px;font-weight:500;color:var(--lime);}
+
+    /* MAIN */
+    .main{max-width:1280px;margin:0 auto;padding:36px 40px 80px;}
+
+    /* TOOLBAR */
+    .toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;gap:16px;flex-wrap:wrap;}
+    .toolbar-left{display:flex;align-items:center;gap:12px;}
+    .count-label{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:0.5px;}
+    .clear-all-btn{font-family:var(--mono);font-size:11px;color:var(--muted);background:none;border:1px solid var(--border);border-radius:7px;padding:6px 14px;cursor:pointer;letter-spacing:0.5px;text-transform:uppercase;transition:all 0.2s;}
+    .clear-all-btn:hover{border-color:rgba(232,93,74,0.4);color:#e85d4a;}
+
+    /* GRID */
+    .movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(162px,1fr));gap:18px;}
+    .movie-card{border-radius:var(--r);border:1px solid var(--border);background:var(--s1);overflow:hidden;cursor:pointer;transition:border-color 0.22s,transform 0.22s,box-shadow 0.22s;animation:cardIn 0.4s ease both;}
+    .movie-card:hover{border-color:var(--bh);transform:translateY(-5px);box-shadow:0 16px 40px rgba(0,0,0,0.45),0 0 0 1px rgba(200,245,73,0.08);}
+    @keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    .poster-wrap{position:relative;aspect-ratio:2/3;overflow:hidden;}
+    .poster-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s;}
+    .movie-card:hover .poster-wrap img{transform:scale(1.05);}
+    .poster-empty{width:100%;height:100%;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:36px;}
+
+    /* hover layer */
+    .hover-layer{
+      position:absolute;inset:0;
+      background:linear-gradient(to top,rgba(13,13,15,1) 0%,rgba(13,13,15,0.72) 38%,transparent 65%);
+      opacity:0;transition:opacity 0.26s ease;
+      display:flex;flex-direction:column;justify-content:flex-end;padding:12px;gap:8px;
+    }
+    .movie-card:hover .hover-layer{opacity:1;}
+
+    .hbtn{
+      width:100%;padding:8px 0;border-radius:8px;border:none;cursor:pointer;
+      font-family:var(--disp);font-size:11px;font-weight:700;letter-spacing:0.4px;
+      transition:transform 0.15s,background 0.15s;transform:translateY(4px);
+    }
+    .movie-card:hover .hbtn{transform:translateY(0);}
+    .hbtn-primary{background:var(--lime);color:#0d0d0f;}
+    .hbtn-primary:hover{background:#d8ff5a;}
+    .hbtn-remove{background:rgba(232,93,74,0.12);color:#e85d4a;border:1px solid rgba(232,93,74,0.2);}
+    .hbtn-remove:hover{background:rgba(232,93,74,0.2);}
+    .hbtn-mark{background:rgba(200,245,73,0.1);color:var(--lime);border:1px solid rgba(200,245,73,0.2);}
+
+    /* watched badge */
+    .poster-badge{position:absolute;top:10px;left:10px;font-family:var(--mono);font-size:9px;letter-spacing:0.5px;text-transform:uppercase;background:rgba(13,13,15,0.85);border:1px solid rgba(200,245,73,0.2);color:var(--lime);border-radius:4px;padding:3px 7px;backdrop-filter:blur(6px);}
+
+    .card-body{padding:12px 12px 13px;}
+    .card-title{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:7px;}
+    .card-meta{display:flex;justify-content:space-between;align-items:center;}
+    .card-yr{font-family:var(--mono);font-size:10px;color:var(--muted);}
+    .card-rt{font-family:var(--mono);font-size:10px;color:var(--lime);}
+
+    /* EMPTY STATE */
+    .empty-state{text-align:center;padding:80px 20px;}
+    .empty-ico{font-size:52px;margin-bottom:20px;display:block;}
+    .empty-state h3{font-family:var(--disp);font-size:24px;font-weight:700;margin-bottom:10px;}
+    .empty-state p{font-size:14px;font-weight:300;color:var(--muted);line-height:1.65;margin-bottom:28px;}
+    .empty-cta{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:12px 28px;background:var(--lime);color:#0d0d0f;border-radius:999px;text-decoration:none;font-weight:500;transition:background 0.2s;}
+    .empty-cta:hover{background:var(--lime-d);}
+
+    /* SKELETON */
+    .skel{background:linear-gradient(90deg,var(--s1) 25%,var(--s2) 50%,var(--s1) 75%);background-size:200%;animation:sh 1.5s infinite;border-radius:var(--r);}
+    @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    .sk-p{aspect-ratio:2/3;} .sk-l{height:11px;margin:11px 12px 5px;border-radius:4px;} .sk-l.s{width:45%;}
+
+    /* TOAST */
+    #toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--s2);border:1px solid rgba(200,245,73,0.2);border-radius:999px;padding:10px 22px;font-family:var(--mono);font-size:12px;color:var(--lime);letter-spacing:0.3px;opacity:0;transition:all 0.3s;z-index:9999;white-space:nowrap;pointer-events:none;}
+    #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+    /* PROFILE DROPDOWN */
+    .nav-right{position:relative;}
+    .profile-dropdown{position:absolute;top:calc(100% + 14px);right:0;background:var(--s1);border:1px solid rgba(200,245,73,0.12);border-radius:14px;padding:8px;min-width:210px;z-index:500;display:none;box-shadow:0 20px 48px rgba(0,0,0,0.6),0 0 0 1px rgba(200,245,73,0.06);animation:ddIn 0.18s ease both;}
+    @keyframes ddIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+    .profile-dropdown.open{display:block;}
+    .pd-header{padding:10px 12px;}
+    .pd-name{font-family:var(--mono);font-size:13px;color:var(--text);font-weight:500;}
+    .pd-pts{font-family:var(--mono);font-size:10px;color:var(--lime);letter-spacing:1px;margin-top:3px;}
+    .pd-sep{height:1px;background:var(--border);margin:4px 0;}
+    .pd-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;font-family:var(--mono);font-size:11px;color:var(--muted);background:none;border:none;border-radius:9px;cursor:pointer;text-decoration:none;transition:all 0.15s;letter-spacing:0.3px;}
+    .pd-item:hover{background:var(--s2);color:var(--text);}
+    .pd-logout:hover{color:#e85d4a!important;background:rgba(232,93,74,0.07)!important;}
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="home.html" class="logo">Watch<em>Wise</em></a>
+  <ul class="nav-links">
+    <li><a href="home.html">Home</a></li>
+    <li><a href="search.html">Search</a></li>
+    <li><a href="watchlist.html" class="active">Watchlist</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="pts-pill" id="nav-pts" onclick="location.href='dashboard.html'">000 PTS</div>
+    <div class="avatar" id="user-avatar">H</div>
+    <div class="profile-dropdown" id="profile-dropdown">
+      <div class="pd-header">
+        <div class="pd-name" id="pd-name">User</div>
+        <div class="pd-pts" id="pd-pts">000 PTS</div>
+      </div>
+      <div class="pd-sep"></div>
+      <a class="pd-item" href="dashboard.html">📊 &nbsp;My Stats</a>
+      <a class="pd-item" href="home.html">🏠 &nbsp;Home</a>
+      <div class="pd-sep"></div>
+      <button class="pd-item pd-logout" onclick="doLogout()">🚪 &nbsp;Log Out</button>
+    </div>
+  </div>
+</nav>
+
+<div class="page-head">
+  <div class="page-label">Your Collection</div>
+  <div class="head-row">
+    <h1 class="page-title">My <span>Library</span></h1>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tab-watchlist" onclick="switchTab('watchlist')">To Watch</button>
+    <button class="tab" id="tab-watched" onclick="switchTab('watched')">Watched</button>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="sbar-item">
+    <div class="sbar-lbl">To Watch</div>
+    <div class="sbar-val" id="stat-wl">00</div>
+  </div>
+  <div class="sbar-item">
+    <div class="sbar-lbl">Watched</div>
+    <div class="sbar-val" id="stat-wd">00</div>
+  </div>
+  <div class="sbar-item">
+    <div class="sbar-lbl">Points Earned</div>
+    <div class="sbar-val" id="stat-pts">000</div>
+  </div>
+  <div class="sbar-item">
+    <div class="sbar-lbl">Day Streak</div>
+    <div class="sbar-val" id="stat-str">0</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <span class="count-label" id="count-label"></span>
+    </div>
+    <button class="clear-all-btn" id="clear-btn" onclick="clearCurrentTab()">Clear all</button>
+  </div>
+  <div class="movie-grid" id="movie-grid"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const KEY  = localStorage.getItem('tmdb_key') || 'YOUR_API_KEY_HERE';
+  const BASE = 'https://api.themoviedb.org/3';
+  const IMG  = 'https://image.tmdb.org/t/p/w400';
+
+  let pts      = parseInt(localStorage.getItem('cp_pts') || '0');
+  let watched  = JSON.parse(localStorage.getItem('cp_watched') || '[]');
+  let watchlist= JSON.parse(localStorage.getItem('cp_watchlist') || '[]');
+  let streak   = parseInt(localStorage.getItem('cp_streak') || '0');
+  let curTab   = 'watchlist';
+
+  const fmt = n => String(n).padStart(3,'0');
+
+  function syncUI() {
+    document.getElementById('nav-pts').textContent = fmt(pts) + ' PTS';
+    document.getElementById('stat-wl').textContent  = String(watchlist.length).padStart(2,'0');
+    document.getElementById('stat-wd').textContent  = String(watched.length).padStart(2,'0');
+    document.getElementById('stat-pts').textContent = fmt(pts);
+    document.getElementById('stat-str').textContent = streak;
+    const u = localStorage.getItem('cp_user') || 'H';
+    document.getElementById('user-avatar').textContent = u.charAt(0).toUpperCase();
+  }
+  syncUI();
+
+  function switchTab(tab) {
+    curTab = tab;
+    document.getElementById('tab-watchlist').classList.toggle('active', tab === 'watchlist');
+    document.getElementById('tab-watched').classList.toggle('active', tab === 'watched');
+    loadMovies();
+  }
+
+  async function loadMovies() {
+    const ids = curTab === 'watchlist' ? watchlist : watched;
+    document.getElementById('count-label').textContent =
+      `${ids.length} movie${ids.length !== 1 ? 's' : ''}`;
+
+    if (!ids.length) { showEmpty(); return; }
+    showSkel(Math.min(ids.length, 12));
+
+    // fetch each movie detail from TMDB
+    try {
+      const movies = await Promise.all(
+        ids.slice().reverse().map(id =>
+          fetch(`${BASE}/movie/${id}?api_key=${KEY}`).then(r => r.json()).catch(()=>null)
+        )
+      );
+      render(movies.filter(Boolean));
+    } catch { render([]); }
+  }
+
+  function render(movies) {
+    const g = document.getElementById('movie-grid');
+    if (!movies.length) { showEmpty(); return; }
+    const isWatchlist = curTab === 'watchlist';
+
+    g.innerHTML = movies.map((m, i) => {
+      const yr = (m.release_date||'').slice(0,4)||'—';
+      const rt = m.vote_average ? m.vote_average.toFixed(1) : '—';
+      const done = watched.includes(m.id);
+      const poster = m.poster_path
+        ? `<img src="${IMG+m.poster_path}" alt="${esc(m.title)}" loading="lazy"/>`
+        : `<div class="poster-empty">🎬</div>`;
+
+      const hoverBtns = isWatchlist
+        ? `${!done ? `<button class="hbtn hbtn-primary" onclick="event.stopPropagation();markWatched(${m.id},'${esc(m.title)}')">Mark as Watched</button>` : ''}
+           <button class="hbtn hbtn-remove" onclick="event.stopPropagation();removeFromList(${m.id},'watchlist')">Remove</button>`
+        : `<button class="hbtn hbtn-remove" onclick="event.stopPropagation();removeFromList(${m.id},'watched')">Remove</button>`;
+
+      return `
+        <div class="movie-card" style="animation-delay:${i*0.04}s" onclick="location.href='movie.html?id=${m.id}'">
+          <div class="poster-wrap">
+            ${poster}
+            ${done && isWatchlist ? `<div class="poster-badge">✓ watched</div>` : ''}
+            <div class="hover-layer">${hoverBtns}</div>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${m.title}</div>
+            <div class="card-meta">
+              <span class="card-yr">${yr}</span>
+              <span class="card-rt">★ ${rt}</span>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function showEmpty() {
+    const isWatchlist = curTab === 'watchlist';
+    document.getElementById('movie-grid').innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1">
+        <span class="empty-ico">${isWatchlist ? '🎬' : '✨'}</span>
+        <h3>${isWatchlist ? 'Your watchlist is empty' : 'Nothing watched yet'}</h3>
+        <p>${isWatchlist
+          ? 'Add movies you want to watch from the home or search page.'
+          : 'Start marking movies as watched to earn WatchWise points!'}</p>
+        <a href="${isWatchlist ? 'search.html' : 'home.html'}" class="empty-cta">
+          ${isWatchlist ? 'Browse Movies' : 'Discover Movies'}
+        </a>
+      </div>`;
+  }
+
+  function markWatched(id, title) {
+    if (watched.includes(id)) { toast('Already watched!'); return; }
+    watched.push(id); pts += 10; streak += 1;
+    localStorage.setItem('cp_watched', JSON.stringify(watched));
+    localStorage.setItem('cp_pts', pts);
+    localStorage.setItem('cp_streak', streak);
+    syncUI();
+    toast(`+10 PTS — "${title}" 🎬`);
+    if (watched.length === 1)  setTimeout(()=>toast('🏅 Badge: First Watch!'), 1600);
+    if (watched.length === 10) setTimeout(()=>toast('🏆 Badge: Movie Buff!'), 1600);
+    loadMovies();
+  }
+
+  function removeFromList(id, list) {
+    if (list === 'watchlist') {
+      watchlist = watchlist.filter(x => x !== id);
+      localStorage.setItem('cp_watchlist', JSON.stringify(watchlist));
+    } else {
+      watched = watched.filter(x => x !== id);
+      localStorage.setItem('cp_watched', JSON.stringify(watched));
+    }
+    syncUI(); toast('Removed from list'); loadMovies();
+  }
+
+  function clearCurrentTab() {
+    if (!confirm(`Clear your ${curTab === 'watchlist' ? 'watchlist' : 'watched'} list?`)) return;
+    if (curTab === 'watchlist') {
+      watchlist = []; localStorage.setItem('cp_watchlist', JSON.stringify(watchlist));
+    } else {
+      watched = []; localStorage.setItem('cp_watched', JSON.stringify(watched));
+    }
+    syncUI(); toast('List cleared'); loadMovies();
+  }
+
+  function showSkel(n=12) {
+    document.getElementById('movie-grid').innerHTML =
+      Array.from({length:n},(_,i)=>`
+        <div class="movie-card" style="animation-delay:${i*0.04}s">
+          <div class="skel sk-p"></div>
+          <div class="skel sk-l"></div>
+          <div class="skel sk-l s"></div>
+        </div>`).join('');
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),2800);
+  }
+  function esc(s){return(s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');}
+
+  loadMovies();
+
+  // ── PROFILE DROPDOWN ──────────────────────
+  document.getElementById('user-avatar').addEventListener('click', function(e) {
+    e.stopPropagation();
+    const dd = document.getElementById('profile-dropdown');
+    dd.classList.toggle('open');
+    document.getElementById('pd-name').textContent = localStorage.getItem('cp_user') || 'User';
+    document.getElementById('pd-pts').textContent = String(parseInt(localStorage.getItem('cp_pts')||0)).padStart(3,'0') + ' PTS';
+  });
+  document.addEventListener('click', () => document.getElementById('profile-dropdown')?.classList.remove('open'));
+  function doLogout() {
+    // Pehle flag set karo
+    sessionStorage.setItem('ww_logout', '1');
+    // localStorage clear karo
+    Object.keys(localStorage).filter(k => k.startsWith('cp_')).forEach(k => localStorage.removeItem(k));
+    // Firebase se sign out karo phir redirect
+    if (window.FB && FB.auth) {
+      import('https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js')
+        .then(m => m.signOut(FB.auth))
+        .catch(() => {})
+        .finally(() => window.location.replace('index.html'));
+    } else {
+      window.location.replace('index.html');
+    }
+  }
+</script>
+</body>
+</html>
